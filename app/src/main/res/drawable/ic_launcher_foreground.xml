@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Flowing beamed eighth-note pair (NoteFlow emblem) -->
+    <!-- Top beam -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M43,27 L69,22.5 L69,28.5 L43,33 Z" />
+    <!-- Secondary accent wave under beam -->
+    <path
+        android:fillColor="#FFC5CAE9"
+        android:pathData="M43,35 L69,30.5 L69,33.5 L43,38 Z" />
+    <!-- Left stem -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M43,27 L46.6,27 L46.6,50 L43,50 Z" />
+    <!-- Right stem -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M65.4,23 L69,23 L69,46 L65.4,46 Z" />
+    <!-- Left notehead -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M41.2,46.5 C44.6,45.5 47.4,47.0 47.4,49.6 C47.4,52.2 44.6,54.8 41.2,55.8 C37.8,56.8 35.0,55.3 35.0,52.7 C35.0,50.1 37.8,47.5 41.2,46.5 Z" />
+    <!-- Right notehead -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M63.6,42.5 C67.0,41.5 69.8,43.0 69.8,45.6 C69.8,48.2 67.0,50.8 63.6,51.8 C60.2,52.8 57.4,51.3 57.4,48.7 C57.4,46.1 60.2,43.5 63.6,42.5 Z" />
+
+    <!-- Piano keyboard base (5 white keys + 3 black keys inside safe zone) -->
+    <!-- White key 1 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M29,60 L38,60 L38,81 Q38,83 36,83 L31,83 Q29,83 29,81 Z" />
+    <!-- White key 2 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M39.5,60 L48.5,60 L48.5,81 Q48.5,83 46.5,83 L41.5,83 Q39.5,83 39.5,81 Z" />
+    <!-- White key 3 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M50,60 L59,60 L59,81 Q59,83 57,83 L52,83 Q50,83 50,81 Z" />
+    <!-- White key 4 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M60.5,60 L69.5,60 L69.5,81 Q69.5,83 67.5,83 L62.5,83 Q60.5,83 60.5,81 Z" />
+    <!-- White key 5 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M71,60 L80,60 L80,81 Q80,83 78,83 L73,83 Q71,83 71,81 Z" />
+
+    <!-- Black keys (C#, D#, F# pattern) -->
+    <path
+        android:fillColor="#FF1A237E"
+        android:pathData="M35.7,60 L41.8,60 L41.8,72.5 Q41.8,74 40.3,74 L37.2,74 Q35.7,74 35.7,72.5 Z" />
+    <path
+        android:fillColor="#FF1A237E"
+        android:pathData="M46.2,60 L52.3,60 L52.3,72.5 Q52.3,74 50.8,74 L47.7,74 Q46.2,74 46.2,72.5 Z" />
+    <path
+        android:fillColor="#FF1A237E"
+        android:pathData="M67.2,60 L73.3,60 L73.3,72.5 Q73.3,74 71.8,74 L68.7,74 Q67.2,74 67.2,72.5 Z" />
+</vector>

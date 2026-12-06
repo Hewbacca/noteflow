@@ -1,4 +1,4 @@
-# NoteFlow v1.0
+# NoteFlow v1.1
 
 Native Android sight-reading generator built with Kotlin, Jetpack Compose, Material 3, Hilt, KSP, and Navigation Compose.
 
