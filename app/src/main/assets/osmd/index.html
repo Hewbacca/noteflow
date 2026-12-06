@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
+  <title>NoteFlow Sheet Music</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #FFFBFE;
+      color: #1C1B1F;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    #osmd-container {
+      width: 100%;
+      padding: 8px 4px 32px 4px;
+    }
+    #status {
+      padding: 24px;
+      text-align: center;
+      color: #625B71;
+      font-size: 14px;
+    }
+    .nf-hidden-measure {
+      opacity: 0.04 !important;
+      transition: opacity 0.25s ease-out;
+    }
+  </style>
+  <script src="./opensheetmusicdisplay.min.js"></script>
+</head>
+<body>
+  <div id="status">Loading score...</div>
+  <div id="osmd-container"></div>
+
+  <script>
+    (function () {
+      let osmd = null;
+      let isLoaded = false;
+      let currentCursorStep = -1;
+
+      function ensureOsmd() {
+        if (osmd) return true;
+        if (typeof opensheetmusicdisplay === 'undefined') return false;
+        const container = document.getElementById('osmd-container');
+        osmd = new opensheetmusicdisplay.OpenSheetMusicDisplay(container, {
+          autoResize: true,
+          backend: 'svg',
+          drawTitle: false,
+          drawSubtitle: false,
+          drawComposer: false,
+          drawPartNames: false,
+          drawMeasureNumbers: true,
+          followCursor: true
+        });
+        return true;
+      }
+
+      function decodeBase64Utf8(b64) {
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder('utf-8').decode(bytes);
+      }
+
+      async function renderXml(xml) {
+        const statusEl = document.getElementById('status');
+        if (!ensureOsmd()) {
+          statusEl.textContent = 'OpenSheetMusicDisplay asset not loaded.';
+          return;
+        }
+        try {
+          isLoaded = false;
+          currentCursorStep = -1;
+          statusEl.style.display = 'none';
+          await osmd.load(xml);
+          osmd.zoom = 0.85;
+          osmd.render();
+          if (osmd.cursor) {
+            osmd.cursor.show();
+            osmd.cursor.reset();
+          }
+          clearDisappearing();
+          isLoaded = true;
+        } catch (err) {
+          statusEl.style.display = 'block';
+          statusEl.textContent = 'Render error: ' + err.message;
+        }
+      }
+
+      function clearDisappearing() {
+        document.querySelectorAll('.nf-hidden-measure').forEach(el => {
+          el.classList.remove('nf-hidden-measure');
+        });
+      }
+
+      function applyDisappearing(enabled, currentMeasureIndex) {
+        clearDisappearing();
+        if (!enabled || !isLoaded || currentMeasureIndex < 0) return;
+        const svg = document.querySelector('#osmd-container svg');
+        if (!svg) return;
+        const staveGroups = svg.querySelectorAll('g.vf-measure, g[id^="measure"]');
+        staveGroups.forEach((g, idx) => {
+          if (idx < currentMeasureIndex) {
+            g.classList.add('nf-hidden-measure');
+          }
+        });
+      }
+
+      window.noteFlow = {
+        renderXml: function (xml) {
+          renderXml(xml);
+        },
+        renderXmlBase64: function (b64) {
+          renderXml(decodeBase64Utf8(b64));
+        },
+        resetCursor: function () {
+          currentCursorStep = -1;
+          clearDisappearing();
+          if (isLoaded && osmd && osmd.cursor) {
+            osmd.cursor.reset();
+            osmd.cursor.show();
+          }
+        },
+        syncCursorToStep: function (stepIndex, currentMeasureIndex, disappearingEnabled) {
+          if (!isLoaded || !osmd || !osmd.cursor) return;
+          if (stepIndex < 0) {
+            this.resetCursor();
+            return;
+          }
+          if (stepIndex < currentCursorStep || currentCursorStep < 0) {
+            osmd.cursor.reset();
+            currentCursorStep = 0;
+          }
+          while (currentCursorStep < stepIndex && !osmd.cursor.iterator.EndReached) {
+            osmd.cursor.next();
+            currentCursorStep++;
+          }
+          osmd.cursor.show();
+          applyDisappearing(disappearingEnabled, currentMeasureIndex);
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
