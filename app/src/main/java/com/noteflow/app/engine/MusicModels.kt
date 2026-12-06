@@ -72,6 +72,8 @@ data class ExerciseConfig(
     val measureCount: Int = 8,
     val keySignature: KeySignature = KeySignature.C_MAJOR,
     val timeSignature: TimeSignature = TimeSignature.FOUR_FOUR,
+    val selectedKeys: Set<KeySignature> = setOf(keySignature),
+    val selectedTimeSignatures: Set<TimeSignature> = setOf(timeSignature),
     val clefType: ClefType = ClefType.TREBLE,
     val tempoBpm: Int = 80,
     val disappearingMeasures: Boolean = false,

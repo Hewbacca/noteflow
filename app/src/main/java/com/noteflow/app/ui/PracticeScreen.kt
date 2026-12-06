@@ -47,12 +47,14 @@ fun PracticeScreen(
         onDispose { viewModel.stopPlayback() }
     }
 
+    val activeConfig = score?.config ?: config
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        "${config.level.label} · ${config.keySignature.displayName} · ${config.timeSignature.displayName}"
+                        "${activeConfig.level.label} · ${activeConfig.keySignature.displayName} · ${activeConfig.timeSignature.displayName}"
                     )
                 },
                 navigationIcon = {

@@ -39,12 +39,44 @@ class NoteFlowViewModel @Inject constructor(
         _config.update { it.copy(clefType = clef) }
     }
 
-    fun updateKey(key: KeySignature) {
-        _config.update { it.copy(keySignature = key) }
+    fun toggleKey(key: KeySignature) {
+        _config.update { current ->
+            val updated = if (key in current.selectedKeys) {
+                if (current.selectedKeys.size > 1) current.selectedKeys - key else current.selectedKeys
+            } else {
+                current.selectedKeys + key
+            }
+            current.copy(selectedKeys = updated, keySignature = updated.first())
+        }
     }
 
-    fun updateTimeSignature(timeSignature: TimeSignature) {
-        _config.update { it.copy(timeSignature = timeSignature) }
+    fun selectAllKeys() {
+        _config.update { current ->
+            val all = KeySignature.entries.toSet()
+            current.copy(selectedKeys = all, keySignature = all.first())
+        }
+    }
+
+    fun toggleTimeSignature(timeSignature: TimeSignature) {
+        _config.update { current ->
+            val updated = if (timeSignature in current.selectedTimeSignatures) {
+                if (current.selectedTimeSignatures.size > 1) {
+                    current.selectedTimeSignatures - timeSignature
+                } else {
+                    current.selectedTimeSignatures
+                }
+            } else {
+                current.selectedTimeSignatures + timeSignature
+            }
+            current.copy(selectedTimeSignatures = updated, timeSignature = updated.first())
+        }
+    }
+
+    fun selectAllTimeSignatures() {
+        _config.update { current ->
+            val all = TimeSignature.entries.toSet()
+            current.copy(selectedTimeSignatures = all, timeSignature = all.first())
+        }
     }
 
     fun updateMeasureCount(count: Int) {

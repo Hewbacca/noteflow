@@ -19,16 +19,25 @@ class MusicGeneratorEngine @Inject constructor(
     fun generate(config: ExerciseConfig, seed: Long? = null): GeneratedScore {
         val random = if (seed != null) Random(seed) else Random.Default
 
-        val chords = harmonyGenerator.generate(config, random)
-        val rhythms = rhythmGenerator.generate(config, random)
-        val measures = melodyGenerator.generate(config, chords, rhythms, random)
-        val xml = musicXmlBuilder.build(config, measures)
+        val keyPool = config.selectedKeys.ifEmpty { setOf(config.keySignature) }.toList()
+        val timePool = config.selectedTimeSignatures.ifEmpty { setOf(config.timeSignature) }.toList()
+        val chosenKey = keyPool[random.nextInt(keyPool.size)]
+        val chosenTimeSig = timePool[random.nextInt(timePool.size)]
+        val resolvedConfig = config.copy(
+            keySignature = chosenKey,
+            timeSignature = chosenTimeSig
+        )
 
-        val divPerMeasure = config.timeSignature.divisionsPerMeasure
+        val chords = harmonyGenerator.generate(resolvedConfig, random)
+        val rhythms = rhythmGenerator.generate(resolvedConfig, random)
+        val measures = melodyGenerator.generate(resolvedConfig, chords, rhythms, random)
+        val xml = musicXmlBuilder.build(resolvedConfig, measures)
+
+        val divPerMeasure = resolvedConfig.timeSignature.divisionsPerMeasure
         val steps = buildPlaybackSteps(measures, divPerMeasure)
 
         return GeneratedScore(
-            config = config,
+            config = resolvedConfig,
             measures = measures,
             musicXml = xml,
             playbackSteps = steps,

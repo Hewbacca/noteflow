@@ -104,4 +104,28 @@ class MusicGeneratorEngineTest {
         val score = engine.generate(config, seed = 12L)
         assertTrue(score.musicXml.contains("<clef><sign>F</sign><line>4</line></clef>"))
     }
+
+    @Test
+    fun multiSelectKeysAndTimeSignaturesGenerateFromSelectedPool() {
+        val keys = setOf(KeySignature.C_MAJOR, KeySignature.G_MAJOR, KeySignature.F_MAJOR)
+        val timeSigs = setOf(TimeSignature.FOUR_FOUR, TimeSignature.THREE_FOUR, TimeSignature.SIX_EIGHT)
+        val config = ExerciseConfig(
+            level = DifficultyLevel.LEVEL_2,
+            measureCount = 4,
+            selectedKeys = keys,
+            selectedTimeSignatures = timeSigs
+        )
+
+        val seenKeys = mutableSetOf<KeySignature>()
+        val seenTimes = mutableSetOf<TimeSignature>()
+        for (seed in 1L..30L) {
+            val score = engine.generate(config, seed = seed)
+            assertTrue(score.config.keySignature in keys)
+            assertTrue(score.config.timeSignature in timeSigs)
+            seenKeys.add(score.config.keySignature)
+            seenTimes.add(score.config.timeSignature)
+        }
+        assertTrue("Expected multiple keys sampled", seenKeys.size > 1)
+        assertTrue("Expected multiple time signatures sampled", seenTimes.size > 1)
+    }
 }

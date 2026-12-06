@@ -24,6 +24,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -94,29 +95,37 @@ fun ConfigScreen(
                 }
             }
 
-            // Key Signature
-            SectionCard(title = "Key Signature") {
+            // Key Signatures (multi-select)
+            SectionCard(
+                title = "Key Signatures (${config.selectedKeys.size} selected)",
+                actionLabel = if (config.selectedKeys.size < KeySignature.entries.size) "Select All" else null,
+                onActionClick = viewModel::selectAllKeys
+            ) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     KeySignature.entries.forEach { key ->
                         FilterChip(
-                            selected = config.keySignature == key,
-                            onClick = { viewModel.updateKey(key) },
+                            selected = key in config.selectedKeys,
+                            onClick = { viewModel.toggleKey(key) },
                             label = { Text(key.displayName) }
                         )
                     }
                 }
             }
 
-            // Time Signature & Measures
-            SectionCard(title = "Time Signature & Length") {
+            // Time Signatures (multi-select) & Measures
+            SectionCard(
+                title = "Time Signatures (${config.selectedTimeSignatures.size} selected) & Length",
+                actionLabel = if (config.selectedTimeSignatures.size < TimeSignature.entries.size) "Select All" else null,
+                onActionClick = viewModel::selectAllTimeSignatures
+            ) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TimeSignature.entries.forEach { ts ->
                         FilterChip(
-                            selected = config.timeSignature == ts,
-                            onClick = { viewModel.updateTimeSignature(ts) },
+                            selected = ts in config.selectedTimeSignatures,
+                            onClick = { viewModel.toggleTimeSignature(ts) },
                             label = { Text(ts.displayName) }
                         )
                     }
@@ -183,15 +192,28 @@ fun ConfigScreen(
 @Composable
 private fun SectionCard(
     title: String,
+    actionLabel: String? = null,
+    onActionClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                if (actionLabel != null && onActionClick != null) {
+                    TextButton(onClick = onActionClick) {
+                        Text(actionLabel)
+                    }
+                }
+            }
             Spacer(modifier = Modifier.height(8.dp))
             content()
         }
