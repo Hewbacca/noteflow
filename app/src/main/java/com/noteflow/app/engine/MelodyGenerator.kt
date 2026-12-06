@@ -16,7 +16,7 @@ class MelodyGenerator @Inject constructor() {
         rhythms: List<List<RhythmSlot>>,
         random: Random = Random.Default
     ): List<MeasureData> {
-        val scalePitches = buildScalePitches(config.keySignature, primaryRangeFor(config))
+        val scalePitches = buildPrimaryScalePitches(config)
         val bassScalePitches = buildScalePitches(config.keySignature, 40..60) // E2..C4
         val tonicClass = config.keySignature.tonicPitchClass
 
@@ -66,10 +66,22 @@ class MelodyGenerator @Inject constructor() {
                     (config.timeSignature == TimeSignature.SIX_EIGHT && slot.startDivision == 6)
 
                 val chosenPitch = when {
-                    isFirstNoteOfPiece || isFinalNoteOfPiece -> {
+                    isFirstNoteOfPiece -> {
                         scalePitches
                             .filter { it % 12 == tonicClass }
                             .minByOrNull { abs(it - lastPitch) } ?: lastPitch
+                    }
+                    isFinalNoteOfPiece -> {
+                        val targetTonic = scalePitches
+                            .filter { it % 12 == tonicClass }
+                            .minByOrNull { abs(it - lastPitch) } ?: lastPitch
+                        if (abs(targetTonic - lastPitch) <= config.level.maxLeapSemitones) {
+                            targetTonic
+                        } else {
+                            scalePitches
+                                .filter { abs(it - lastPitch) <= config.level.maxLeapSemitones }
+                                .minByOrNull { abs(it - targetTonic) } ?: lastPitch
+                        }
                     }
                     else -> pickNextPitch(
                         scalePitches = scalePitches,
@@ -168,7 +180,7 @@ class MelodyGenerator @Inject constructor() {
 
         val totalDiv = config.timeSignature.divisionsPerMeasure
 
-        if (isFinalMeasure || config.level == DifficultyLevel.LEVEL_1) {
+        if (isFinalMeasure || config.level.number <= 3) {
             return listOf(
                 NoteEvent(
                     midiPitch = rootPitch,
@@ -201,17 +213,31 @@ class MelodyGenerator @Inject constructor() {
         }
     }
 
+    private fun buildPrimaryScalePitches(config: ExerciseConfig): List<Int> {
+        val fullRange = primaryRangeFor(config)
+        val allInRange = buildScalePitches(config.keySignature, fullRange)
+        // Levels 1-2 stay in a true 5-finger position starting from the tonic
+        if (config.level == DifficultyLevel.LEVEL_1 || config.level == DifficultyLevel.LEVEL_2) {
+            val tonicClass = config.keySignature.tonicPitchClass
+            val startIdx = allInRange.indexOfFirst { it % 12 == tonicClass }
+            if (startIdx >= 0 && startIdx + 5 <= allInRange.size) {
+                return allInRange.subList(startIdx, startIdx + 5)
+            }
+        }
+        return allInRange
+    }
+
     private fun primaryRangeFor(config: ExerciseConfig): IntRange {
         return when (config.clefType) {
             ClefType.BASS -> when (config.level) {
-                DifficultyLevel.LEVEL_1 -> 45..55 // A2..G3
-                DifficultyLevel.LEVEL_2 -> 43..57 // G2..A3
+                DifficultyLevel.LEVEL_1, DifficultyLevel.LEVEL_2 -> 43..59 // G2..B3
+                DifficultyLevel.LEVEL_3, DifficultyLevel.LEVEL_4 -> 43..57 // G2..A3
                 else -> 40..60 // E2..C4
             }
             ClefType.TREBLE, ClefType.GRAND_STAFF -> when (config.level) {
-                DifficultyLevel.LEVEL_1 -> 60..69 // C4..A4
-                DifficultyLevel.LEVEL_2 -> 60..72 // C4..C5
-                DifficultyLevel.LEVEL_3 -> 60..76 // C4..E5
+                DifficultyLevel.LEVEL_1, DifficultyLevel.LEVEL_2 -> 60..76 // C4..E5
+                DifficultyLevel.LEVEL_3, DifficultyLevel.LEVEL_4 -> 60..72 // C4..C5
+                DifficultyLevel.LEVEL_5 -> 60..76 // C4..E5
                 else -> 57..79 // A3..G5
             }
         }

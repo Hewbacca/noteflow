@@ -37,8 +37,9 @@ class HarmonyGenerator @Inject constructor() {
         if (count == 2) return listOf(dominant, tonic)
 
         val allowedDegrees = when (config.level) {
-            DifficultyLevel.LEVEL_1 -> listOf(0, 3, 4)
-            DifficultyLevel.LEVEL_2 -> listOf(0, 3, 4, 5)
+            DifficultyLevel.LEVEL_1 -> listOf(0, 4)
+            DifficultyLevel.LEVEL_2 -> listOf(0, 3, 4)
+            DifficultyLevel.LEVEL_3 -> listOf(0, 3, 4, 5)
             else -> palette.keys.toList()
         }
 

@@ -7,12 +7,14 @@ enum class DifficultyLevel(
     val maxLeapSemitones: Int,
     val defaultTempoBpm: Int
 ) {
-    LEVEL_1(1, "Level 1", "Stepwise motion, quarters & halves", 4, 72),
-    LEVEL_2(2, "Level 2", "Skips up to 5th, eighth-note pairs", 7, 80),
-    LEVEL_3(3, "Level 3", "Dotted rhythms, rests, wider range", 9, 88),
-    LEVEL_4(4, "Level 4", "Syncopation, compound meter fluency", 12, 96),
-    LEVEL_5(5, "Level 5", "Sixteenth-note groups & chromatics", 12, 104),
-    LEVEL_6(6, "Level 6", "Full range, complex rhythms & leaps", 15, 112)
+    LEVEL_1(1, "Level 1", "5-finger position, strictly stepwise, whole/half/quarter notes", 2, 60),
+    LEVEL_2(2, "Level 2", "5-finger position, steps & 3rds, basic rests & dotted halves", 4, 66),
+    LEVEL_3(3, "Level 3", "1-octave range, leaps to 4th, eighth-note pairs", 5, 74),
+    LEVEL_4(4, "Level 4", "1-octave range, leaps to 5th, dotted quarters & rests", 7, 82),
+    LEVEL_5(5, "Level 5", "Wider range, leaps to 6th, syncopation & 6/8 fluency", 9, 90),
+    LEVEL_6(6, "Level 6", "Full staff range, octave leaps, sixteenth-note groups", 12, 98),
+    LEVEL_7(7, "Level 7", "Extended range, wide leaps, complex mixed rhythms", 15, 106),
+    LEVEL_8(8, "Level 8", "Advanced range, chromatic-style leaps & intricate rhythms", 16, 114)
 }
 
 enum class KeySignature(

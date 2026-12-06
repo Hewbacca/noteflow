@@ -128,4 +128,24 @@ class MusicGeneratorEngineTest {
         assertTrue("Expected multiple keys sampled", seenKeys.size > 1)
         assertTrue("Expected multiple time signatures sampled", seenTimes.size > 1)
     }
+
+    @Test
+    fun level1StaysInFiveFingerPositionAndStepwise() {
+        val config = ExerciseConfig(
+            level = DifficultyLevel.LEVEL_1,
+            measureCount = 8,
+            keySignature = KeySignature.C_MAJOR,
+            timeSignature = TimeSignature.FOUR_FOUR,
+            clefType = ClefType.TREBLE
+        )
+        val score = engine.generate(config, seed = 42L)
+        val pitches = score.measures.flatMap { it.rightHandEvents }.mapNotNull { it.midiPitch }
+
+        assertTrue(pitches.isNotEmpty())
+        assertTrue("All Level 1 C Major notes should stay in C4..G4", pitches.all { it in 60..67 })
+        for (i in 1 until pitches.size) {
+            val interval = kotlin.math.abs(pitches[i] - pitches[i - 1])
+            assertTrue("Level 1 must be strictly stepwise (got $interval semitones)", interval <= 2)
+        }
+    }
 }
